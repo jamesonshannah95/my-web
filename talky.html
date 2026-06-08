@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talkly — Real human conversations | Admin assigns partners</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background-color: #fefefe;
+            color: #111827;
+            line-height: 1.4;
+            position: relative;
+        }
+
+        /* Parallax Background Layer */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120vh; /* Taller than the viewport to allow movement */
+            background-image: linear-gradient(135deg, rgba(238, 243, 252, 0.8) 0%, rgba(255, 255, 255, 0.7) 100%), url('https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -1;
+            transform: translateY(var(--parallax-offset, 0px));
+            will-change: transform;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* header / nav */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e2f5e, #3a6ea5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            font-weight: 500;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: #3a6ea5; }
+
+        #durationAmount {
+            width: 100px;
+            color: #2c3e66;
+        }
+
+        .btn-outline-light {
+            border: 1.5px solid #2c3e66;
+            background: transparent;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .hero-intro-box {
+            flex: 0.8;
+            background: #eef3fc;
+            border-radius: 2rem;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .how-it-works-title {
+            margin: 40px 0 10px;
+        }
+
+        .why-real-partners {
+            background: #f8fafc;
+            border-radius: 2rem;
+            padding: 32px;
+            margin: 48px 0;
+        }
+
+        .description-text {
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+
+        .hero-description {
+            margin: 20px 0;
+        }
+        .label-form-left {
+            text-align: left;
+            display: block;
+        }
+
+        /* Moved inline styles for portfolio link into CSS */
+        .portfolio-link { 
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .label-form-left-margin {
+            text-align: left;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .btn-primary-full-width-margin {
+            width: 100%;
+            margin-top: 24px;
+        }
+
+        .companion-card-div-icon {
+            font-size: 2rem;
+        }
+        .companion-icon { font-size: 2rem; }
+        .approve-btn { background:#28a745; padding:4px 12px; border-radius:30px; color:white; border:none; cursor:pointer; margin-right:8px; }
+        .reject-btn { background:#dc3545; padding:4px 12px; border-radius:30px; color:white; border:none; cursor:pointer; }
+
+        .companion-role-text {
+            color: #2c6b2f;
+        }
+
+        .companion-languages {
+            margin-bottom: 12px;
+        }
+
+        .book-btn-margin {
+            margin-top: 12px;
+            font-size: 1.1rem;
+        }
+
+        .duration-select-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .booking-modal-text {
+            font-size: 0.7rem;
+            margin-top: 12px;
+        }
+
+        .booking-confirm-btn {
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        .booking-cancel-btn {
+            margin-top: 12px;
+            background: none;
+            border: none;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .selected-companion-info {
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 20px;
+            margin: 12px 0;
+        }
+
+        .price-preview {
+            font-weight: 800;
+            margin: 12px 0;
+        }
+
+        .companion-languages {
+            margin-bottom: 12px;
+        }
+
+        .companion-select-btn {
+            margin-top: 12px;
+        }
+
+        .hero {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 60px 0 40px;
+            gap: 40px;
+        }
+
+        .description-text-inline {
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+
+        .why-section {
+            background: #f8fafc;
+            border-radius: 2rem;
+            padding: 32px;
+            margin: 48px 0;
+        }
+
+        .modal-duration-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .footer-text {
+            text-align: center;
+        }
+
+        .hero-text h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.2;
+            background: linear-gradient(to right, #14273e, #2d5a8c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .badge-min {
+            background: #ecfdf5;
+            color: #0b5e42;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin: 16px 0 8px;
+        }
+
+        .steps-grid, .companions-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            margin: 40px 0;
+        }
+
+        .step-card, .companion-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+            flex: 1;
+            min-width: 200px;
+            transition: all 0.2s;
+            border: 1px solid #eef2f8;
+        }
+
+        .companion-thumbnail {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            object-fit: cover;
+            margin-bottom: 12px;
+            border: 2px solid #f1f5f9;
+        }
+
+        .companion-card {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .companion-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.15);
+        }
+
+        .price {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #1e4a76;
+        }
+
+        .companion-location {
+            font-size: 0.8rem;
+            color: #4b5563;
+            margin-top: 4px;
+        }
+        .modal-label {
+            text-align: left;
+            display: block;
+            margin-top: 10px;
+        }
+        .companion-rating {
+            color: #f59e0b;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin: 4px 0;
+        }
+
+        .companion-bio {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin: 8px 0;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-right: 4px;
+        }
+
+        .btn-primary {
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        /* modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            -webkit-backdrop-filter: blur(4px); /* Safari support */
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-card {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 2rem;
+            padding: 28px;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-card.detail-modal {
+            max-width: 600px;
+        }
+
+        .detail-header-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detail-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 20px;
+            object-fit: cover;
+            border: 4px solid #f1f5f9;
+        }
+
+        .detail-role {
+            color: #2c6b2f;
+            margin-top: 5px;
+        }
+
+        .detail-bio {
+            margin-bottom: 15px;
+        }
+
+        .detail-tags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .detail-hobbies {
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .detail-actions {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .detail-rate {
+            margin-bottom: 15px;
+        }
+
+        .btn-primary-full-width {
+            width: 100%;
+        }
+
+        .chat-window {
+            max-width: 700px;
+            width: 95%;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 2rem;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f9fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 10px 16px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+        }
+
+        .my-msg {
+            align-self: flex-end;
+            background: #1e3a5f;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .partner-msg {
+            align-self: flex-start;
+            background: #e9eef3;
+            color: #1f2a3e;
+        }
+
+        .system-msg {
+            align-self: center;
+            background: #eef2ff;
+            font-size: 0.75rem;
+            color: #4b5563;
+        }
+
+        .timer {
+            background: #f1f5f9;
+            padding: 8px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+
+        footer {
+            background: #0f1a2c;
+            color: #cdd9f4;
+            padding: 40px 0 20px;
+            margin-top: 60px;
+        }
+
+        input, select {
+            padding: 10px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            width: 100%;
+            margin: 6px 0;
+        }
+
+        .search-bar {
+            max-width: 400px;
+            margin: 20px 0;
+        }
+
+        /* Chat Component Styles */
+        .chat-header {
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-input-row {
+            padding: 16px;
+            display: flex;
+            gap: 12px;
+            background: white;
+            border-top: 1px solid #eef2f6;
+        }
+
+        .input-chat {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+            width: auto; /* Override global input width */
+        }
+
+        #authModal .modal-card {
+            text-align: center;
+        }
+
+        #authModal p {
+            margin-bottom: 20px;
+            color: #64748b;
+        }
+
+        .send-btn {
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            padding: 0 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        hr { margin: 16px 0; }
+        /* moved from inline styles */
+        .text-center { text-align: center; }
+        .hero-desc { margin: 20px 0; font-size: 1.1rem; }
+        .hero-panel { flex: 0.8; background: #eef3fc; border-radius: 2rem; padding: 30px; text-align: center; }
+        .star-bold { font-weight: 800; }
+        .muted { margin-top: 16px; }
+        .section-title-margin { margin: 40px 0 10px; }
+        .highlight-box { background:#f8fafc; border-radius: 2rem; padding: 32px; margin: 48px 0; }
+        .hidden { display: none !important; }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+            line-height: 1;
+        }
+
+        #selectedCompanionInfo {
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 20px;
+            margin: 12px 0;
+        }
+        
+        .duration-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        #durationAmount {
+            width: 100px;
+        }
+
+        .queue-item.selected-for-assignment {
+            border: 2px solid #2563eb;
+            background: #e0f2fe;
+        }
+        
+        #pricePreview {
+            font-weight: 800;
+            margin: 12px 0;
+        }
+        
+        #confirmBookBtn {
+            width: 100%;
+            margin-top: 16px;
+        }
+        
+        #closeModalBtn {
+            margin-top: 12px;
+            background: none;
+            border: none;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        
+        .small-note {
+            font-size: 0.7rem;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="navbar">
+        <div class="logo">Talkly</div>
+        <div class="nav-links">
+            <a href="#find-section">Find Someone</a>
+            <a href="#how-it-works">How it Works</a>
+            <a href="#companions-section">Companions</a>
+            <a href="#" id="myProfileLink">My Profile</a>
+        </div>
+        <button class="btn-outline-light" id="globalBookBtn">Book a chat</button>
+    </div>
+</div>
+
+<main>
+    <div class="container">
+        <div class="hero">
+            <div class="hero-text">
+                <div class="badge-min"> Real humans. Real connections.</div>
+                <h1>Talk about what matters<br> with real human companions</h1>
+                <p class="hero-description">Book a session, pay, then an admin assigns a real chat partner. No AI — genuine conversations.</p>
+                <button class="btn-primary" id="heroBookBtn">Find Someone to Talk To →</button>
+            </div>
+                <div class="hero-side">
+                <span class="rating-star"> 4.96 · human-led chats</span>
+                <p class="rating-text">"Real people, real empathy"</p>
+            </div>
+        </div>
+
+        <h2 id="how-it-works" class="how-it-works-title">How Talkly Works</h2>
+        <div class="steps-grid">
+            <div class="step-card">
+                 <strong>1. Select Companion</strong><br>
+                Browse our verified list of real humans. Choose someone whose personality and specialty matches your needs.
+            </div>
+            <div class="step-card">
+                 <strong>2. Set Duration & Pay</strong><br>
+                Pick how long you want to talk (minutes or hours). Our secure checkout confirms your request instantly.
+            </div>
+            <div class="step-card">
+                 <strong>3. Human Matching</strong><br>
+                Our admin team manually assigns your companion to ensure availability. We don't use AI or bots.
+            </div>
+            <div class="step-card">
+                 <strong>4. Secure Connection</strong><br>
+                Once assigned, your private chat room opens. Enjoy a genuine, focused conversation for your full duration.
+            </div>
+        </div>
+
+        <h2 id="companions-section">Talk to amazing people (real companions)</h2>
+        <input type="text" id="companionSearch" placeholder=" Find someone (e.g. Mentor, Sarah, Spanish...)" class="search-bar">
+        <div id="companions-list"></div>
+        <div class="companions-grid" id="companionsGrid"></div>
+
+        <div class="why-real-partners">
+            <h3>Why real human partners?</h3>
+            <p>All companions are real people, verified and assigned by our admin team — genuine empathy, no scripts.</p>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="container footer-text">© 2025 Talkly — real human conversations, admin-assigned partners</div>
+</footer>
+
+<!-- AUTH MODAL (Required first step) -->
+<div id="authModal" class="modal-overlay hidden">
+    <div class="modal-card">
+        <h2> Welcome to Talkly</h2>
+        <p>Create an account to start connecting with real human companions.</p>
+        <label class="modal-label">Your Full Name</label>
+        <input type="text" id="authNameInput" placeholder="e.g. John Doe">
+        <label class="modal-label">Email Address</label>
+        <input type="email" id="authEmailInput" placeholder="name@example.com">
+        <button type="button" id="createAccountBtn" class="btn-primary btn-primary-full-width-margin">Create Account</button>
+    </div>
+</div>
+
+<!-- MY PROFILE MODAL -->
+<div id="profileModal" class="modal-overlay hidden">
+    <div class="modal-card">
+        <h2> My Profile</h2>
+        <label class="modal-label">Your Full Name</label>
+        <input type="text" id="profileNameInput" placeholder="Your Name">
+        <label class="modal-label">Email Address</label>
+        <input type="email" id="profileEmailInput" placeholder="Your Email" readonly>
+        <button type="button" id="saveProfileBtn" class="btn-primary btn-primary-full-width-margin">Save Changes</button>
+        <button type="button" id="closeProfileModalBtn" class="booking-cancel-btn">Close</button>
+    </div>
+</div>
+
+<!-- COMPANION DETAIL MODAL -->
+<div id="companionDetailModal" class="modal-overlay hidden">
+    <div class="modal-card detail-modal">
+        <div class="detail-header-row">
+            <img id="detailCompanionImage" src="https://via.placeholder.com/150" alt="Companion Image" class="detail-image">
+            <div>
+                <h2 id="detailCompanionName"></h2>
+                <p id="detailCompanionRole" class="detail-role"></p>
+                <div id="detailCompanionRating" class="companion-rating"></div>
+            </div>
+        </div>
+        <p id="detailCompanionBio" class="detail-bio"></p>
+        <div class="detail-tags-row">
+            <span class="tag"> <span id="detailCompanionLocation"></span></span>
+            <span id="portfolioTag" class="tag hidden"> <a id="detailPortfolioLink" class="portfolio-link" href="#" target="_blank">📸 View Portfolio</a></span>
+            <span class="tag"> <span id="detailCompanionAge"></span> yrs old</span>
+            <span class="tag"> <span id="detailCompanionLanguages"></span></span>
+        </div>
+        <p class="detail-hobbies"><b>Hobbies:</b> <span id="detailCompanionHobbies"></span></p>
+        <div class="detail-actions">
+            <div id="detailCompanionRate" class="price detail-rate"></div>
+            <button id="detailBookNowBtn" class="btn-primary btn-primary-full-width">Book Now</button>
+            <button id="closeDetailModalBtn" class="booking-cancel-btn">Close Profile</button>
+        </div>
+    </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div id="bookingModal" class="modal-overlay hidden">
+    <div class="modal-card">
+        <h2> Book a real human chat</h2>
+        <div id="selectedCompanionInfo"></div>
+        <label>Session duration:</label>
+        <div class="duration-row">
+            <select id="durationUnitSelect" title="Session duration unit"><option value="minutes">Minutes</option><option value="hours">Hours</option></select>
+            <label for="durationAmount" class="sr-only">Duration amount</label>
+            <input type="number" id="durationAmount" value="30" min="1" step="1" placeholder="30" title="Session duration amount">
+        </div>
+        <div id="pricePreview"> Price: $0.00</div>
+        <label>Your name</label>
+        <input type="text" id="clientNameBooking" placeholder="Your name" readonly>
+        <button id="confirmBookBtn" class="btn-primary"> Pay & Request Chat</button>
+        <button id="closeModalBtn">Cancel</button>
+        <p class="small-note"> After payment, admin will assign a real partner. Both sides get instant chat access.</p>
+    </div>
+</div>
+
+<!-- CHAT MODAL (opens after admin assigns) -->
+<div id="chatModal" class="modal-overlay hidden">
+    <div class="chat-window">
+        <div class="chat-header">
+            <strong> Talkly · Chat with <span id="chatPartnerNameSpan">Companion</span></strong>
+            <button id="closeChatBtn" class="close-btn">✕</button>
+        </div>
+        <div id="chatMessagesArea" class="chat-messages">
+            <div class="message-bubble system-msg"> Waiting for admin to assign a real human partner...</div>
+        </div>
+        <div id="chatTimer" class="timer"> No active session</div>
+        <div class="chat-input-row">
+            <input type="text" id="chatInputMsg" placeholder="Type message..." class="input-chat" disabled>
+            <button id="sendChatMsgBtn" class="send-btn" disabled>Send</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- REAL COMPANIONS DATABASE (HUMAN, MANAGED BY ADMIN) ----------
+    let defaultCompanions = [
+        { id: 1, name: "Sarah J.", role: "Friendly Listener", ratePerMin: 0.80, online: true, available: true, status: 'approved', rating: 4.9, bio: "Compassionate listener specializing in stress management.", languages: ["English", "Spanish"], age: 28, country: "USA", state: "NY", city: "Brooklyn", hobbies: ["Hiking", "Cooking"],profileImage:"https://images.unsplash.com/photo-1603654983938-a3ac86145bd2?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDl8fHxlbnwwfHx8fHw%3D" },
+        { id: 2, name: "Daniel K.", role: "Life Mentor", ratePerMin: 1.0, online: true, available: true, status: 'approved', rating: 5.0, bio: "Helping you navigate career changes and personal growth.", languages: ["English"], age: 34, country: "Canada", state: "Ontario", city: "Toronto", hobbies: ["Chess", "Running"],profileImage:"https://media.istockphoto.com/id/1196106896/photo/smiling-young-man-looking-at-the-camera.webp?a=1&b=1&s=612x612&w=0&k=20&c=qxPs0QPe8eLODxymrkVA3EHzECKZOu2X8DufeegBwp4=" },
+        { id: 3, name: "Maya L.", role: "Relationship Talks", ratePerMin: 0.90, online: true, available: true, status: 'approved', rating: 4.8, bio: "Expert in communication and complex social dynamics.", languages: ["English", "French"], age: 26, country: "UK", state: "Greater London", city: "Camden", hobbies: ["Photography", "Yoga"],profileImage:"https://media.istockphoto.com/id/1160706958/photo/beautiful-young-brunette-smiles-at-burning-sparkler-she-holds.webp?a=1&b=1&s=612x612&w=0&k=20&c=N7qTUp_gst0-9acXRIE76k47f9MCF9Q6zUdAuZ-FJdY=" },
+        { id: 4, name: "Alex T.", role: "Language Practice", ratePerMin: 1.10, online: true, available: true, status: 'approved', rating: 4.9, bio: "Native speaker ready to help you gain confidence.", languages: ["English", "German"], age: 30, country: "Germany", state: "Bavaria", city: "Munich", hobbies: ["Cycling", "History"],profileImage:"https://images.unsplash.com/photo-1604691633572-4a3fcf919dca?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDI1fHx8ZW58MHx8fHx8" },
+        { id: 5, name: "Alicia V.", role: "Supportive Friend", ratePerMin: 0.55, online: true, available: true, status: 'approved', rating: 4.7, bio: "Always here for a friendly chat and emotional support.", languages: ["English", "Spanish"], age: 25, country: "Spain", state: "Madrid", city: "Salamanca", hobbies: ["Painting", "Dancing"],profileImage:"https://media.istockphoto.com/id/2240166889/photo/selfie-of-female-friends-hugging.jpg?s=612x612&w=0&k=20&c=PFvdkFs8lSGQbHcCc7Ju-fSclOXY8TUjGf9jeIWA63U=" },
+        { id: 6, name: "Jane D.", role: "Career Coach", ratePerMin: 1.10, online: true, available: true, status: 'approved', rating: 4.9, bio: "Expert in professional development and career guidance.", languages: ["English", "Spanish"], age: 42, country: "Australia", state: "NSW", city: "Sydney", hobbies: ["Surfing", "Piano"],profileImage:"https://media.istockphoto.com/id/1270244564/photo/portrait-of-young-cute-curly-afro-american-girl.jpg?s=612x612&w=0&k=20&c=GRTcHfVTM2ARplS8oqP_eiZlBgfi_pvYr5a-ygh0prw=" },
+        { id: 7, name: "Pritney S.", role: "Wellness Advocate", ratePerMin: 0.70, online: true, available: true, status: 'approved', rating: 4.8, bio: "Helping you find balance and mindfulness in daily life.", languages: ["English"], age: 29, country: "USA", state: "California", city: "San Francisco", hobbies: ["Meditation", "Gardening"],profileImage:"https://media.istockphoto.com/id/1387112051/photo/young-attractive-caucasian-woman-looking-in-the-mirror-at-her-face-beauty-treatment-skin-care.jpg?s=612x612&w=0&k=20&c=T0zauChNN4Qzh7FWmm5IkpTI4WAiOI6hjHC-jR_FYgE=" },
+        { id: 8, name: "Hannah W.", role: "Creative Consultant", ratePerMin: 1.35, online: true, available: true, status: 'approved', rating: 4.6, bio: "Talk about your creative projects and artistic vision.", languages: ["English", "German"], age: 27, country: "Germany", state: "Berlin", city: "Mitte", hobbies: ["Design", "Electronic Music"],profileImage:"https://plus.unsplash.com/premium_photo-1670176619941-fa3236f9ed7b?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDE2fHx8ZW58MHx8fHx8" },
+        { id: 9, name: "Jessica R.", role: "Social Explorer", ratePerMin: 1.20, online: true, available: true, status: 'approved', rating: 4.7, bio: "Passionate about travel, culture, and meeting new people.", languages: ["English", "French"], age: 31, country: "France", state: "IDF", city: "Paris", hobbies: ["Wine Tasting", "Fashion"],profileImage:"https://media.istockphoto.com/id/1337036960/photo/portrait-of-casual-young-asian-woman-with-cap-on-pink-background.webp?a=1&b=1&s=612x612&w=0&k=20&c=0tNav9FaazeHG-ZXyKkRIHVPpF6A_eLy1wrR1lRUoB4=" },
+        { id: 10, name: "Amira K.", role: "Linguistic Expert", ratePerMin: 1.45, online: true, available: true, status: 'approved', rating: 5.0, bio: "Multilingual companion for deep conversations.", languages: ["Arabic", "English"], age: 24, country: "UAE", state: "Dubai", city: "Marina", hobbies: ["Poetry", "Equestrian"],profileImage:"https://images.unsplash.com/photo-1617719028297-a74ed9757d89?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8YmFkZGllfGVufDB8fDB8fHww" },
+        { id: 11, name: "Amara S.", role: "Naughty Talk Partner", ratePerMin: 1.50, online: true, available: true, status: 'approved', rating: 5.0, bio: "Bold, adventurous, and completely uninhibited. I specialize in spicy, boundary-pushing conversations from the heart of Rio. Let's dive into your wildest thoughts in a judgment-free zone.", languages: ["English"], age: 24, country: "Brazil", state: "Rio de Janeiro", city: "Rio", hobbies: ["Sunbathing", "Samba"], profileImage: "https://plus.unsplash.com/premium_photo-1708126173513-e4c2353b511e?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8YmFkZGllfGVufDB8fDB8fHww" },
+        { id: 12, name: "Zoe P.", role: "Spicy Mindfulness Guide", ratePerMin: 1.05, online: true, available: true, status: 'approved', rating: 4.9, bio: "Finding the balance between calm and passion. I'm here for deep, intimate conversations that explore your most private desires in a safe environment.", languages: ["English"], age: 30, country: "New Zealand", state: "Auckland", city: "Auckland", hobbies: ["Hiking", "Meditation", "Reading"], profileImage: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fHBvcnRyYWl0fGVufDB8fDB8fHww" },
+        { id: 13, name: "Rose R.", role: "Bold Romantic Partner", ratePerMin: .95, online: true, available: true, status: 'approved', rating: 4.8, bio: "Passionate Italian energy ready to explore the art of seduction. Let's dive into bold, flirtatious, and uninhibited conversations.", languages: ["English", "Italian", "Spanish"], age: 32, country: "Italy", state: "Lazio", city: "Rome", hobbies: ["Cooking", "Photography", "Learning Languages"], profileImage: "https://images.unsplash.com/photo-1706931228735-3098222d763e?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDN8fHxlbnwwfHx8fHw%3D" },
+        { id: 14, name: "Chloe B.", role: "Sultry Night Confidante", ratePerMin: 0.95, online: true, available: true, status: 'approved', rating: 4.9, bio: "A warm, understanding ear for your naughtiest thoughts. I offer a judgment-free zone for spicy talk and exploring your adventurous side.", languages: ["English", "Afrikaans"], age: 27, country: "South Africa", state: "Western Cape", city: "Cape Town", hobbies: ["Volunteering", "Gardening", "Music"], profileImage: "https://images.unsplash.com/photo-1524502397800-2eeaad7c3fe5?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZmVtYWxlfGVufDB8fDB8fHww" }
+    ];
+
+    // Load companions from localStorage or fallback to defaults
+    let storedCompanions = JSON.parse(localStorage.getItem('talkly_companions'));
+    let realCompanions = defaultCompanions;
+    if (storedCompanions) {
+        // Map stored images to our full companion objects
+        realCompanions = defaultCompanions.map(def => {
+            const stored = storedCompanions.find(s => s.name === def.name);
+            return stored ? { ...def, profileImage: stored.profileImage } : def;
+        });
+    }
+    
+    // Bookings (paid clients waiting for assignment)
+    let waitingBookings = JSON.parse(localStorage.getItem('talkly_bookings') || '[]'); 
+    let activeSessions = new Map(); // sessionId -> { clientName, companionId, companionName, remainingSeconds, messages, intervalId, chatOpenedForClient, chatOpenedForPartner }
+    
+    let nextBookingId = 100;
+    let nextSessionId = 500;
+    let selectedForBooking = null;
+    let currentDetailCompanion = null;
+    let selectedBookingForAssignment = null; // New global variable to hold the booking being assigned
+    let currentActiveSessionForUI = null; // for the current browser client (demo)
+    
+    let currentUser = null;
+
+    // Check for existing account on load
+    function checkAuth() {
+        const savedUser = localStorage.getItem('talkly_user');
+        if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            document.getElementById('authModal').classList.add('hidden');
+        } else {
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+        updateProfileUI(); // Update profile modal fields if user is logged in
+
+        // Check if returning from a successful checkout
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('status') === 'paid') {
+            const lastBooking = JSON.parse(localStorage.getItem('talkly_last_active_booking'));
+            if (lastBooking) openChatModalForWaiting(lastBooking.clientName, lastBooking.bookingId);
+        }
+    }
+
+    function handleCreateAccount() {
+        const name = document.getElementById('authNameInput').value.trim();
+        const email = document.getElementById('authEmailInput').value.trim();
+        if (!name || !email) return alert("Please fill in all fields");
+        
+        currentUser = { name, email };
+        localStorage.setItem('talkly_user', JSON.stringify(currentUser));
+        document.getElementById('authModal').classList.add('hidden');
+        updateProfileUI(); // Update profile modal fields after account creation
+    }
+
+    function openProfileModal() {
+        if (!currentUser) {
+            alert("Please create an account first.");
+            document.getElementById('authModal').classList.remove('hidden');
+            return;
+        }
+        document.getElementById('profileNameInput').value = currentUser.name;
+        document.getElementById('profileEmailInput').value = currentUser.email;
+        document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function handleUpdateProfile() {
+        const newName = document.getElementById('profileNameInput').value.trim();
+        if (!newName) return alert("Name cannot be empty.");
+
+        currentUser.name = newName;
+        localStorage.setItem('talkly_user', JSON.stringify(currentUser));
+        alert("Profile updated successfully!");
+        document.getElementById('profileModal').classList.add('hidden');
+        renderCompanionsList(searchInput.value); // Re-render to ensure any name displays are updated
+    }
+
+    // DOM helpers
+    const companionsGrid = document.getElementById('companionsGrid');
+    const searchInput = document.getElementById('companionSearch');
+    
+    function renderCompanionsList(filterText = '') {
+        if (!companionsGrid) return;
+        const filtered = realCompanions.filter(c => 
+            c.status === 'approved' && 
+            (c.name.toLowerCase().includes(filterText.toLowerCase()) || 
+             c.role.toLowerCase().includes(filterText.toLowerCase()) ||
+             c.bio.toLowerCase().includes(filterText.toLowerCase()) ||
+             c.languages.some(l => l.toLowerCase().includes(filterText.toLowerCase())))
+        );
+
+        companionsGrid.innerHTML = filtered.map(c => `
+            <div class="companion-card" data-id="${c.id}"> 
+                <img src="${c.profileImage || `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=random`}" class="companion-thumbnail" alt="${c.name}">
+                <h3 style="margin-bottom: 5px;">${c.name}</h3>
+                <p style="color:#2c6b2f;">${c.role}</p>
+                <div class="companion-rating">  ${c.rating}</div>
+                <div class="companion-location"> ${c.city}, ${c.state}, ${c.country} · ${c.age}yrs</div>
+                <p class="companion-bio">${c.bio}</p>
+                <div style="font-size: 0.75rem; margin-bottom: 8px;"><b>Hobbies:</b> ${c.hobbies.join(', ')}</div>
+                <div style="margin-bottom: 12px;">
+                    ${c.languages.map(lang => `<span class="tag">${lang}</span>`).join('')}
+                </div>
+                <div class="price">$${c.ratePerMin}/min</div>
+                <button class="btn-primary book-comp-btn" data-id="${c.id}" style="margin-top:12px;">Select & Book</button>
+            </div>
+        `).join('');
+        document.querySelectorAll('.book-comp-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                const comp = realCompanions.find(c => c.id === id);
+                if (comp) openBookingModal(comp);
+                e.stopPropagation();
+            });
+        });
+        // Add event listener to the companion card itself to open the detail modal
+        document.querySelectorAll('.companion-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const id = parseInt(card.dataset.id);
+                const comp = realCompanions.find(c => c.id === id);
+                if (comp) openCompanionDetailModal(comp);
+            });
+        });
+    }
+    
+    function openCompanionDetailModal(companion) {
+        currentDetailCompanion = companion;
+        document.getElementById('detailCompanionName').innerText = companion.name;
+        document.getElementById('detailCompanionRole').innerText = companion.role;
+        document.getElementById('detailCompanionRating').innerHTML = ` ${companion.rating}`;
+        document.getElementById('detailCompanionBio').innerText = companion.bio;
+        document.getElementById('detailCompanionLocation').innerText = `${companion.city}, ${companion.state}, ${companion.country}`;
+        document.getElementById('detailCompanionAge').innerText = companion.age;
+        document.getElementById('detailCompanionLanguages').innerText = companion.languages.join(', ');
+        document.getElementById('detailCompanionHobbies').innerText = companion.hobbies.join(', ');
+        document.getElementById('detailCompanionRate').innerText = `$${companion.ratePerMin}/min`;
+
+        if (companion.portfolioUrl) {
+            document.getElementById('portfolioTag').classList.remove('hidden');
+            document.getElementById('detailPortfolioLink').href = companion.portfolioUrl;
+        } else {
+            document.getElementById('portfolioTag').classList.add('hidden');
+        }
+        
+        // Using a high-quality avatar placeholder generator
+        document.getElementById('detailCompanionImage').src = companion.profileImage || `https://ui-avatars.com/api/?name=${encodeURIComponent(companion.name)}&background=random&size=300`;
+
+        document.getElementById('companionDetailModal').classList.remove('hidden');
+    }
+
+    function openBookingModal(companion) {
+        selectedForBooking = companion;
+        document.getElementById('selectedCompanionInfo').innerHTML = `<strong>${companion.name}</strong> (${companion.role}) · $${companion.ratePerMin}/min`;
+        document.getElementById('clientNameBooking').value = currentUser ? currentUser.name : "Guest";
+        updatePricePreview();
+        document.getElementById('bookingModal').classList.remove('hidden');
+    }
+    
+    function updatePricePreview() {
+        if (!selectedForBooking) return;
+        let amount = parseFloat(document.getElementById('durationAmount').value);
+        if (isNaN(amount) || amount < 1) amount = 1;
+        const unit = document.getElementById('durationUnitSelect').value;
+        let totalMinutes = unit === 'minutes' ? amount : amount * 60;
+        let price = totalMinutes * selectedForBooking.ratePerMin;
+        price = Math.round(price * 100) / 100;
+        document.getElementById('pricePreview').innerHTML = ` Total: $${price.toFixed(2)} (${totalMinutes} minutes)`;
+    }
+    
+    // Create a paid booking request (client pays)
+    function handleBookingConfirm() {
+        if (!selectedForBooking) return alert("Select a companion first");
+        let clientName = document.getElementById('clientNameBooking').value.trim();
+        if (!clientName) clientName = "Guest";
+        let amount = parseFloat(document.getElementById('durationAmount').value);
+        if (isNaN(amount) || amount < 1) amount = 1;
+        const unit = document.getElementById('durationUnitSelect').value;
+        let totalMinutes = unit === 'minutes' ? amount : amount * 60;
+        let totalPrice = totalMinutes * selectedForBooking.ratePerMin;
+        totalPrice = Math.round(totalPrice * 100) / 100;
+        
+        // Redirect to secure checkout
+        const pending = {
+            companionId: selectedForBooking.id,
+            requestedCompanionName: selectedForBooking.name,
+            role: selectedForBooking.role,
+            totalMinutes: totalMinutes,
+            totalPrice: totalPrice,
+            clientName: clientName
+        };
+        localStorage.setItem('talkly_pending_booking', JSON.stringify(pending));
+        window.location.href = 'checkout.html';
+    }
+    
+    function renderPendingCompanions() {
+        const pendingListDiv = document.getElementById('pendingCompanionsList');
+        const pending = realCompanions.filter(c => c.status === 'pending');
+        if (pending.length === 0) {
+            pendingListDiv.innerHTML = '<div> No pending accounts</div>';
+        } else {
+            pendingListDiv.innerHTML = pending.map(c => `
+                <div class="queue-item">
+                    <div><strong>${c.name}</strong><br>${c.role}</div>
+                    <div>
+                        <button class="approve-comp-btn" data-id="${c.id}" style="background:#28a745; padding:4px 12px; border-radius:30px; color:white; border:none; cursor:pointer; margin-right:8px;">Approve</button>
+                        <button class="reject-comp-btn" data-id="${c.id}" style="background:#dc3545; padding:4px 12px; border-radius:30px; color:white; border:none; cursor:pointer;">Reject</button>
+                    </div>
+                </div>
+            `).join('');
+            document.querySelectorAll('.approve-comp-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => approveCompanion(parseInt(btn.dataset.id)));
+            });
+            document.querySelectorAll('.reject-comp-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => rejectCompanion(parseInt(btn.dataset.id)));
+            });
+        }
+    }
+
+    function approveCompanion(id) {
+        const companion = realCompanions.find(c => c.id === id);
+        if (companion) {
+            companion.status = 'approved';
+            companion.online = true; // Make them online and available upon approval
+            companion.available = true;
+            renderCompanionsList();
+            renderAdminQueues();
+        }
+    }
+
+    function rejectCompanion(id) {
+        realCompanions = realCompanions.filter(c => c.id !== id);
+        renderCompanionsList();
+        renderAdminQueues();
+    }
+
+
+    function openChatModalForWaiting(clientName, bookingId) {
+        document.getElementById('chatModal').classList.remove('hidden');
+        document.getElementById('chatPartnerNameSpan').innerText = "Waiting for partner";
+        document.getElementById('chatInputMsg').disabled = true;
+        document.getElementById('sendChatMsgBtn').disabled = true;
+        document.getElementById('chatMessagesArea').innerHTML = `<div class="message-bubble system-msg"> Your booking is confirmed. Admin will assign a real human partner shortly. Please wait...</div>`;
+        document.getElementById('chatTimer').innerText = `⏱ Session ready • pending assignment`;
+        // store temporary reference
+        window.pendingBookingId = bookingId;
+        window.pendingClientName = clientName;
+
+        // Poll localStorage to detect when Admin assigns a partner in admin.html
+        const checkAssignment = setInterval(() => {
+            const bookings = JSON.parse(localStorage.getItem('talkly_bookings') || '[]');
+            const myBooking = bookings.find(b => b.bookingId === bookingId);
+            
+            if (myBooking && myBooking.status === 'assigned') {
+                clearInterval(checkAssignment);
+                // Create a temporary session object for the UI
+                const session = { sessionId: Date.now(), clientName: clientName, companionName: myBooking.companionName, remainingSeconds: myBooking.totalSeconds, messages: [] };
+                activeSessions.set(session.sessionId, session);
+                currentActiveSessionForUI = session;
+                openChatWithSession(session);
+            }
+        }, 3000);
+    }
+    
+    function finalizeAssignment(booking, companionId) {
+        const companion = realCompanions.find(c => c.id === companionId);
+        if (!companion) return alert("Companion not found");
+        // remove from waiting list
+        const index = waitingBookings.findIndex(b => b.bookingId === booking.bookingId);
+        if (index !== -1) waitingBookings.splice(index, 1);
+        
+        // create active session
+        const sessionId = nextSessionId++;
+        const remainingSec = booking.totalSeconds;
+        const sessionObj = {
+            sessionId: sessionId,
+            clientName: booking.clientName,
+            companionId: companion.id,
+            companionName: companion.name,
+            totalSeconds: booking.totalSeconds,
+            remainingSeconds: remainingSec,
+            messages: [],
+            intervalId: null,
+            chatOpenedForClient: false,
+            chatOpenedForPartner: false,
+            bookingRef: booking.bookingId
+        };
+        activeSessions.set(sessionId, sessionObj);
+        
+        // start countdown
+        sessionObj.intervalId = setInterval(() => {
+            const sess = activeSessions.get(sessionId);
+            if (sess && sess.remainingSeconds > 0) {
+                sess.remainingSeconds--;
+                if (sess.remainingSeconds === 0) {
+                    clearInterval(sess.intervalId);
+                    addSystemToSession(sessionId, " Session time finished. Thank you.");
+                    // disable both sides input if needed
+                    updateChatUIForSession(sessionId);
+                }
+                updateChatUIForSession(sessionId);
+            } else if (sess && sess.remainingSeconds <= 0) {
+                clearInterval(sess.intervalId);
+            }
+        }, 1000);
+        
+        // Auto-open chat for client (if client modal is open, we refresh)
+        // For demo purposes, the client's modal (same browser) listens to session update.
+        // We'll trigger a global event to load the session for current client.
+        if (window.pendingBookingId === booking.bookingId) {
+            // This client is currently waiting on this device -> assign to this session
+            currentActiveSessionForUI = sessionObj;
+            openChatWithSession(sessionObj);
+        } else {
+            // In real app, partner side would have separate view. For this demo, we simulate that the admin console can also open partner chat.
+            alert(`Assigned ${booking.clientName} to ${companion.name}. Chat session active. Client will see chat opening.`);
+        }
+        updateChatUIForSession(sessionId);
+    }
+    
+    function openChatWithSession(session) {
+        document.getElementById('chatModal').classList.remove('hidden');
+        document.getElementById('chatPartnerNameSpan').innerText = session.companionName;
+        document.getElementById('chatInputMsg').disabled = false;
+        document.getElementById('sendChatMsgBtn').disabled = false;
+        updateChatUIForSession(session.sessionId);
+        addSystemToSession(session.sessionId, ` Admin assigned ${session.companionName} to you. Start chatting!`);
+        // also add greeting from real companion
+        setTimeout(() => {
+            addPartnerMessageToSession(session.sessionId, `Hi ${session.clientName}! I'm ${session.companionName}, your real human partner. So glad to talk `);
+        }, 800);
+    }
+    
+    function addSystemToSession(sessionId, text) {
+        const sess = activeSessions.get(sessionId);
+        if (sess) {
+            sess.messages.push({ type: 'system', text: text });
+            updateChatUIForSession(sessionId);
+        }
+    }
+    function addPartnerMessageToSession(sessionId, text) {
+        const sess = activeSessions.get(sessionId);
+        if (sess && sess.remainingSeconds > 0) {
+            sess.messages.push({ type: 'partner', text: text });
+            updateChatUIForSession(sessionId);
+        }
+    }
+    function addUserMessageToSession(sessionId, text) {
+        const sess = activeSessions.get(sessionId);
+        if (sess && sess.remainingSeconds > 0) {
+            sess.messages.push({ type: 'user', text: text });
+            updateChatUIForSession(sessionId);
+            // auto reply from real human? no, but companion replies manually, but for demo companion auto-reply is off, admin expects real human interaction.
+            // In real scenario, partner would type. To simulate, we can keep but no auto reply.
+        }
+        updateChatUIForSession(sessionId);
+    }
+    
+    function updateChatUIForSession(sessionId) {
+        const sess = activeSessions.get(sessionId);
+        if (!sess) return;
+        if (currentActiveSessionForUI && currentActiveSessionForUI.sessionId === sessionId) {
+            const container = document.getElementById('chatMessagesArea');
+            if (container) {
+                container.innerHTML = '';
+                if (sess.messages.length === 0) container.innerHTML = '<div class="message-bubble system-msg">Chat started — real conversation</div>';
+                else {
+                    sess.messages.forEach(msg => {
+                        const div = document.createElement('div');
+                        div.className = 'message-bubble ' + (msg.type === 'user' ? 'my-msg' : (msg.type === 'partner' ? 'partner-msg' : 'system-msg'));
+                        let prefix = "";
+                        if (msg.type === 'user') prefix = `You: `;
+                        else if (msg.type === 'partner') prefix = `${sess.companionName}: `;
+                        div.innerText = prefix + msg.text;
+                        container.appendChild(div);
+                    });
+                }
+                container.scrollTop = container.scrollHeight;
+            }
+            const timerDiv = document.getElementById('chatTimer');
+            const mins = Math.floor(sess.remainingSeconds / 60);
+            const secs = sess.remainingSeconds % 60;
+            timerDiv.innerText = `⏱️ Remaining: ${mins}m ${secs}s · with ${sess.companionName}`;
+        }
+    }
+    
+    function sendChatMessage() {
+        if (!currentActiveSessionForUI) return alert("No active session");
+        const input = document.getElementById('chatInputMsg');
+        const msg = input.value.trim();
+        if (!msg) return;
+        addUserMessageToSession(currentActiveSessionForUI.sessionId, msg);
+        input.value = '';
+        // No auto AI reply — real human partner will reply via admin side but for demo we don't implement partner UI full cycle. However admin can simulate reply through console but for demo it's real-human ready.
+        // To make it functional, we add a small note: The partner would reply from their own panel. For demo we show that companion can be "online" and admin can send message on behalf? But requirement: real human partner.
+        // For simplicity we don't auto reply, partner sees messages in activeSession (console) but we can add a debug companion reply button? Not needed. But the platform works as admin assigns real humans.
+    }
+    
+    // Event listeners
+    document.getElementById('heroBookBtn')?.addEventListener('click', () => { if (realCompanions[0]) openBookingModal(realCompanions[0]); });
+    document.getElementById('globalBookBtn')?.addEventListener('click', () => { if (realCompanions[0]) openBookingModal(realCompanions[0]); });
+    document.getElementById('confirmBookBtn')?.addEventListener('click', handleBookingConfirm);
+    document.getElementById('closeModalBtn')?.addEventListener('click', () => document.getElementById('bookingModal').classList.add('hidden'));
+    document.getElementById('closeChatBtn')?.addEventListener('click', () => document.getElementById('chatModal').classList.add('hidden'));
+    document.getElementById('sendChatMsgBtn')?.addEventListener('click', sendChatMessage);
+    document.getElementById('chatInputMsg')?.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendChatMessage(); });
+    document.getElementById('durationAmount')?.addEventListener('input', updatePricePreview);
+    document.getElementById('durationUnitSelect')?.addEventListener('change', updatePricePreview);
+    document.getElementById('createAccountBtn')?.addEventListener('click', handleCreateAccount);
+    document.getElementById('myProfileLink')?.addEventListener('click', openProfileModal);
+    document.getElementById('saveProfileBtn')?.addEventListener('click', handleUpdateProfile);
+    document.getElementById('closeProfileModalBtn')?.addEventListener('click', () => document.getElementById('profileModal').classList.add('hidden'));
+    document.getElementById('closeDetailModalBtn')?.addEventListener('click', () => document.getElementById('companionDetailModal').classList.add('hidden'));
+    document.getElementById('detailBookNowBtn')?.addEventListener('click', () => {
+        if (currentDetailCompanion) {
+            document.getElementById('companionDetailModal').classList.add('hidden');
+            openBookingModal(currentDetailCompanion);
+        }
+    });
+    searchInput?.addEventListener('input', (e) => renderCompanionsList(e.target.value));
+    
+    renderCompanionsList();
+    checkAuth();
+
+    // Real Parallax Animated Movement
+    window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        // Move background at 15% of the scroll speed for a subtle depth effect
+        document.body.style.setProperty('--parallax-offset', -(scrolled * 0.15) + 'px');
+    });
+</script>
+</body>
+</html>

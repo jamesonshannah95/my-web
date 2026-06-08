@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talkly | Secure Checkout</title>
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+            background-color: var(--bg);
+        }
+        /* Parallax Background matching the main site */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(135deg, rgba(238, 243, 252, 0.85) 0%, rgba(255, 255, 255, 0.75) 100%), url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1NqMS6_ve5JGcs_rZ5cE5_mlaI3WkZ21dKBLbjSCppiM6LhgiFJT235s&s=10');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -1;
+        }
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+            max-width: 900px;
+            width: 95%;
+            background: var(--card);
+            padding: 40px;
+            border-radius: 2rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+        }
+        @media (max-width: 768px) {
+            .checkout-container { grid-template-columns: 1fr; }
+        }
+        .summary-side { border-right: 1px solid var(--border); padding-right: 40px; }
+        @media (max-width: 768px) {
+            .summary-side { border-right: none; padding-right: 0; border-bottom: 1px solid var(--border); padding-bottom: 40px; }
+        }
+        h2 { margin-top: 0; font-weight: 800; color: var(--primary); }
+        .item-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: 500; }
+        .total-row { border-top: 2px solid var(--primary); padding-top: 15px; margin-top: 20px; font-size: 1.25rem; font-weight: 800; }
+        
+        .form-side h3 { margin-top: 0; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        input { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); box-sizing: border-box; font-size: 1rem; }
+        
+        .cc-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .btn-pay {
+            width: 100%;
+            background: #e11d48; /* Pesapal brand red */
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+        .btn-pay:hover { transform: scale(1.02); }
+        .secure-badge { text-align: center; margin-top: 15px; font-size: 0.8rem; color: #64748b; }
+        .info-text { font-size: 0.85rem; color: #64748b; margin-top: 20px; }
+        .pesapal-logo { height: 32px; }
+        .payment-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
+        .payment-header h3 { margin: 0; }
+        .payment-info { font-size: 0.95rem; color: #64748b; margin-bottom: 25px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div class="checkout-container">
+        <div class="summary-side">
+            <h2>Order Summary</h2>
+            <div id="summaryContent">
+                <!-- Populated by JS -->
+            </div>
+            <div class="total-row">
+                <span>Total to Pay</span>
+                <span id="totalDisplay">$0.00</span>
+            </div>
+            <p class="info-text">
+                Your conversation will be matched with a specialized partner immediately after payment.
+            </p>
+        </div>
+
+        <div class="form-side">
+            <div class="payment-header">
+                <h3>Secure Payment</h3>
+                <img class="pesapal-logo" src="https://www.pesapal.com/media/1969/pesapal_visa-fb-post.png" alt="Pesapal Logo">
+            </div>
+
+            <p class="payment-info">
+                Enter your card details below to complete the transaction. We support <strong>International Business Cards (Visa, Mastercard, Amex)</strong> from the <strong>US, UK</strong>, and Europe.
+            </p>
+
+            <div class="input-group">
+                <label>Business Name (Optional)</label>
+                <input type="text" id="businessName" placeholder="Company Name for Billing">
+            </div>
+
+            <div class="input-group">
+                <label>Cardholder Name</label>
+                <input type="text" id="cardName" placeholder="John Doe">
+            </div>
+
+            <div class="input-group">
+                <label>Card Number</label>
+                <input type="text" id="cardNumber" placeholder="xxxx xxxx xxxx xxxx">
+            </div>
+
+            <div class="cc-inputs">
+                <div class="input-group">
+                    <label>Expiry Date</label>
+                    <input type="text" id="expiryDate" placeholder="MM/YY">
+                </div>
+                <div class="input-group">
+                    <label>CVC</label>
+                    <input type="text" id="cvcCode" placeholder="123">
+                </div>
+            </div>
+
+            <button class="btn-pay" id="payBtn">Complete Card Payment</button>
+            <div class="secure-badge"> Payment secured by Pesapal</div>
+        </div>
+    </div>
+
+    <script>
+        // Load booking data from localStorage
+        const pendingData = JSON.parse(localStorage.getItem('talkly_pending_booking') || '{}');
+        
+        if (!pendingData.totalPrice) {
+            alert("No pending session found. Returning to home.");
+            window.location.href = 'talky.html';
+        }
+
+        document.getElementById('summaryContent').innerHTML = `
+            <div class="item-row">
+                <span>Partner Type</span>
+                <span>${pendingData.role}</span>
+            </div>
+            <div class="item-row">
+                <span>Companion</span>
+                <span>${pendingData.companionName}</span>
+            </div>
+            <div class="item-row">
+                <span>Duration</span>
+                <span>${pendingData.totalMinutes} minutes</span>
+            </div>
+        `;
+        document.getElementById('totalDisplay').innerText = `$${pendingData.totalPrice.toFixed(2)}`;
+        if (pendingData.clientName) document.getElementById('cardName').value = pendingData.clientName;
+
+        document.getElementById('payBtn').onclick = function() {
+            const cardName = document.getElementById('cardName').value.trim();
+            const cardNumber = document.getElementById('cardNumber').value.trim();
+            const expiry = document.getElementById('expiryDate').value.trim();
+            const cvc = document.getElementById('cvcCode').value.trim();
+
+            if(!cardName || !cardNumber || !expiry || !cvc) {
+                return alert("Please enter all card details to proceed.");
+            }
+
+            this.innerText = "Processing Payment...";
+            this.disabled = true;
+
+            // Call our new backend server
+            fetch('http://localhost:3000/api/pay', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    amount: pendingData.totalPrice,
+                    phone: "254700000000", // In a real app, collect this from an input
+                    email: "customer@example.com",
+                    name: cardName,
+                    description: `Talkly Session: ${pendingData.role}`,
+                    reference: `order_${Date.now()}`
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.redirect_url) {
+                    // Redirect user to the actual Pesapal Payment Gateway
+                    window.location.href = data.redirect_url;
+                } else {
+                    throw new Error("Invalid response from server");
+                }
+            })
+            .catch(err => {
+                alert("Error connecting to payment gateway. Check if server.js is running.");
+                this.innerText = "Complete Card Payment";
+                this.disabled = false;
+            });
+        };
+    </script>
+</body>
+</html>

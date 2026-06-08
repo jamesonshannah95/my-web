@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talkly | Admin Dashboard</title>
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+        }
+        .sidebar {
+            width: 260px;
+            background: var(--primary);
+            color: white;
+            height: 100vh;
+            padding: 24px;
+            position: fixed;
+        }
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 40px;
+        }
+        .header {
+            margin-bottom: 32px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .card.span-2 {
+            grid-column: span 2;
+        }
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.25rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .list-item {
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            margin-bottom: 12px;
+        }
+        .item-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        .companion-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .companion-thumbnail {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #cbd5e1;
+        }
+        .image-management-room {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dotted #cbd5e1;
+            display: flex;
+            gap: 8px;
+        }
+        .image-management-room input {
+            flex: 1;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.8rem;
+        }
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-primary { background: var(--primary); color: white; }
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge-waiting { background: #fef3c7; color: #92400e; }
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        .online { background: var(--success); }
+        .sidebar-description {
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        .sidebar nav {
+            margin-top: 40px;
+        }
+        .sidebar nav div {
+            margin-bottom: 16px;
+        }
+        .sidebar nav div:first-child {
+            font-weight: bold;
+            opacity: 1;
+        }
+        .sidebar nav div:not(:first-child) {
+            opacity: 0.7;
+        }
+        .list-item.waiting {
+            border-left: 4px solid #f59e0b;
+        }
+        .companion-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .notice {
+            opacity: 0.6;
+            margin: 0;
+        }
+        .companion-role {
+            color: #64748b;
+        }
+        .btn-small {
+            padding: 4px 10px;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h1>Talkly Admin</h1>
+        <p class="sidebar-description">Internal Management Tool</p>
+        <nav>
+            <div>Dashboard</div>
+            <div>Reports</div>
+            <div>Settings</div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Operations Overview</h1>
+            <p>Manage pending accounts and assign live chat partners.</p>
+        </div>
+
+        <div class="grid">
+            <!-- COLUMN 1: PENDING ACCOUNTS -->
+            <div class="card">
+                <h2> Companion Approvals</h2>
+                <div id="pendingList">
+                    <div class="list-item">
+                        <div>
+                            <strong>Jessica M.</strong><br>
+                            <small>Specialty: Life Coaching</small>
+                        </div>
+                        <div>
+                            <button class="btn btn-success">Approve</button>
+                            <button class="btn btn-danger">Reject</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: WAITING CLIENTS -->
+            <div class="card">
+                <h2> Assignment Queue</h2>
+                <div id="waitingList">
+                    <p class="notice">Loading queue...</p>
+                </div>
+            </div>
+
+            <!-- COLUMN 3: COMPANION AVAILABILITY -->
+            <div class="card span-2">
+                <h2> Live Companions (Available)</h2>
+                <input type="text" id="companionSearch" class="search-input" placeholder="🔍 Search by role, specialty or name...">
+                <div class="companion-grid" id="companionGrid">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize from localStorage or defaults
+        let companions = JSON.parse(localStorage.getItem('talkly_companions')) || [
+            { id: 1, name: "Sarah J.", role: "Friendly Listener", profileImage: "https://images.unsplash.com/photo-1603654983938-a3ac86145bd2?w=600&auto=format&fit=crop&q=60" },
+            { id: 2, name: "Daniel K.", role: "Life Mentor", profileImage: "https://media.istockphoto.com/id/1196106896/photo/smiling-young-man-looking-at-the-camera.webp?a=1&b=1&s=612x612&w=0&k=20&c=qxPs0QPe8eLODxymrkVA3EHzECKZOu2X8DufeegBwp4=" },
+            { id: 3, name: "Maya L.", role: "Relationship Talks", profileImage: "https://media.istockphoto.com/id/1160706958/photo/beautiful-young-brunette-smiles-at-burning-sparkler-she-holds.webp?a=1&b=1&s=612x612&w=0&k=20&c=N7qTUp_gst0-9acXRIE76k47f9MCF9Q6zUdAuZ-FJdY=" },
+            { id: 4, name: "Alex T.", role: "Language Practice", profileImage: "https://images.unsplash.com/photo-1604691633572-4a3fcf919dca?w=600&auto=format&fit=crop&q=60" },
+            { id: 5, name: "Alicia V.", role: "Supportive Friend", profileImage: "https://media.istockphoto.com/id/2240166889/photo/selfie-of-female-friends-hugging.jpg?s=612x612&w=0&k=20&c=PFvdkFs8lSGQbHcCc7Ju-fSclOXY8TUjGf9jeIWA63U=" },
+            { id: 6, name: "Jane D.", role: "Career Coach", profileImage: "https://media.istockphoto.com/id/1270244564/photo/portrait-of-young-cute-curly-afro-american-girl.jpg?s=612x612&w=0&k=20&c=GRTcHfVTM2ARplS8oqP_eiZlBgfi_pvYr5a-ygh0prw=" },
+            { id: 7, name: "Pritney S.", role: "Wellness Advocate", profileImage: "https://media.istockphoto.com/id/1387112051/photo/young-attractive-caucasian-woman-looking-in-the-mirror-at-her-face-beauty-treatment-skin-care.jpg?s=612x612&w=0&k=20&c=T0zauChNN4Qzh7FWmm5IkpTI4WAiOI6hjHC-jR_FYgE=" },
+            { id: 8, name: "Hannah W.", role: "Creative Consultant", profileImage: "https://plus.unsplash.com/premium_photo-1670176619941-fa3236f9ed7b?w=600&auto=format&fit=crop&q=60" },
+            { id: 9, name: "Jessica R.", role: "Social Explorer", profileImage: "https://media.istockphoto.com/id/1337036960/photo/portrait-of-casual-young-asian-woman-with-cap-on-pink-background.webp?a=1&b=1&s=612x612&w=0&k=20&c=0tNav9FaazeHG-ZXyKkRIHVPpF6A_eLy1wrR1lRUoB4=" },
+            { id: 10, name: "Amira K.", role: "Linguistic Expert", profileImage: "https://images.unsplash.com/photo-1617719028297-a74ed9757d89?w=600&auto=format&fit=crop&q=60" },
+            { id: 11, name: "Amara S.", role: "Naughty Talk Partner", profileImage: "https://plus.unsplash.com/premium_photo-1708126173513-e4c2353b511e?w=600&auto=format&fit=crop&q=60" },
+            { id: 12, name: "Zoe P.", role: "Adult Mindfulness Guide", profileImage: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&auto=format&fit=crop&q=60" },
+            { id: 13, name: "Rose R.", role: "Bold Romantic Partner", profileImage: "https://images.unsplash.com/photo-1706931228735-3098222d763e?w=600&auto=format&fit=crop&q=60" },
+            { id: 14, name: "Chloe B.", role: "Sultry Night Confidante", profileImage: "https://images.unsplash.com/photo-1524502397800-2eeaad7c3fe5?w=600&auto=format&fit=crop&q=60" }
+        ];
+
+        let selectedBookingId = null;
+
+        function renderQueues() {
+            const bookings = JSON.parse(localStorage.getItem('talkly_bookings') || '[]');
+            const waitingList = document.getElementById('waitingList');
+            
+            const waiting = bookings.filter(b => b.status === 'waiting_for_assignment');
+            
+            if (waiting.length === 0) {
+                waitingList.innerHTML = '<p class="notice">No clients currently in queue.</p>';
+            } else {
+                waitingList.innerHTML = waiting.map(b => `
+                    <div class="list-item waiting" style="${selectedBookingId === b.bookingId ? 'border: 2px solid var(--primary); background: #e0f2fe;' : ''}">
+                        <div>
+                            <strong>${b.clientName} ${b.businessName ? '(' + b.businessName + ')' : ''}</strong> <span class="badge badge-waiting">Paid</span><br>
+                            <small>Specialty: ${b.requestedCompanionName}</small>
+                        </div>
+                        <button class="btn btn-primary" onclick="selectBooking(${b.bookingId})">${selectedBookingId === b.bookingId ? 'Selected' : 'Select Client'}</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderCompanions(filterText = '') {
+            const grid = document.getElementById('companionGrid');
+            const filtered = companions.filter(c => 
+                c.name.toLowerCase().includes(filterText.toLowerCase()) || 
+                c.role.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            grid.innerHTML = filtered.map(c => `
+                <div class="list-item">
+                    <div class="item-main">
+                        <div class="companion-info">
+                            <img src="${c.profileImage || 'https://via.placeholder.com/50'}" class="companion-thumbnail">
+                            <div>
+                                <span><span class="status-dot online"></span> <strong>${c.name}</strong></span><br>
+                                <small class="companion-role">${c.role}</small>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="assignToCompanion(${c.id || 0}, '${c.name}')">Assign Partner</button>
+                    </div>
+                    <div class="image-management-room">
+                        <input type="text" id="img-input-${c.id || c.name.replace(/\s/g, '')}" placeholder="Paste new Image URL here..." value="${c.profileImage || ''}">
+                        <button class="btn btn-success btn-small" onclick="updateCompanionImage(${c.id || 0}, '${c.name}')">Save Image</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateCompanionImage(id, name) {
+            const inputId = id !== 0 ? `img-input-${id}` : `img-input-${name.replace(/\s+/g, '')}`;
+            const newUrl = document.getElementById(inputId).value.trim();
+            if (!newUrl) return alert("Please enter a valid URL.");
+
+            const index = companions.findIndex(c => c.name === name);
+            if (index !== -1) {
+                companions[index].profileImage = newUrl;
+                localStorage.setItem('talkly_companions', JSON.stringify(companions));
+                renderCompanions(document.getElementById('companionSearch').value);
+                alert("Image updated! Refresh the main site to see changes.");
+            }
+        }
+
+        function selectBooking(bookingId) {
+            selectedBookingId = (selectedBookingId === bookingId) ? null : bookingId;
+            renderQueues();
+        }
+
+        function assignToCompanion(companionId, companionName) {
+            if (!selectedBookingId) {
+                alert("First select a client from the 'Assignment Queue' above.");
+                return;
+            }
+
+            let bookings = JSON.parse(localStorage.getItem('talkly_bookings') || '[]');
+            const index = bookings.findIndex(b => b.bookingId === selectedBookingId);
+
+            if (index !== -1) {
+                bookings[index].status = 'assigned';
+                bookings[index].companionId = companionId;
+                bookings[index].companionName = companionName;
+                
+                localStorage.setItem('talkly_bookings', JSON.stringify(bookings));
+                alert(`Success: ${companionName} assigned to the client!`);
+                
+                selectedBookingId = null;
+                renderQueues();
+            }
+        }
+
+        renderQueues();
+        renderCompanions();
+        setInterval(renderQueues, 2000); // Polling for new checkout sessions
+
+        document.getElementById('companionSearch').addEventListener('input', (e) => {
+            renderCompanions(e.target.value);
+        });
+
+        document.querySelectorAll('.btn-success').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.target.closest('.list-item').style.opacity = '0.5';
+                alert("Account Approved.");
+            });
+        });
+    </script>
+</body>
+</html>
